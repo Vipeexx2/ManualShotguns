@@ -1,9 +1,13 @@
 using AnimationEventSystem;
 using EFT.InventoryLogic;
-using Il2CppInterop.Runtime.InteropTypes;
 using UnityEngine;
 using Chamber = EFT.Player.FirearmController.ChamberForReloading;
 using LoadOp = EFT.Player.FirearmController.ReloadMultiBarrelOperation;
+#if SPT5
+using ChamberList = Il2CppSystem.Collections.Generic.List<EFT.Player.FirearmController.ChamberForReloading>;
+#else
+using ChamberList = System.Collections.Generic.List<EFT.Player.FirearmController.ChamberForReloading>;
+#endif
 
 namespace ManualShotgun;
 
@@ -39,7 +43,7 @@ internal sealed class BarrelSession : LoadSession
     private static readonly int ThrowState = Animator.StringToHash("Hands.RELOAD THROW");
 
     private readonly LoadOp _op;
-    private readonly Il2CppSystem.Collections.Generic.List<Chamber>? _chambers;
+    private readonly ChamberList? _chambers;
     private Phase _phase = Phase.Opening;
     private int _requested;
     private int _inserted;
@@ -55,7 +59,7 @@ internal sealed class BarrelSession : LoadSession
         _op = op;
         Freeze.SlowSeconds = _smooth ? 0.1f : 0f;
         _chambers = (op._reloadMultiBarrelResult.ChambersForReloading as Il2CppObjectBase)
-            ?.TryCast<Il2CppSystem.Collections.Generic.List<Chamber>>();
+            ?.TryCast<ChamberList>();
         if (!Plugin.FirstShellClick.Value && Count == op.Weapon.Chambers.Length)
         {
             _requested = 1;
@@ -71,18 +75,35 @@ internal sealed class BarrelSession : LoadSession
 
     private int Count => _chambers?.Count ?? 0;
 
-    public override void RequestShell()
+    public override bool Stopping => _close;
+
+    protected override bool ReadyForClick => _phase != Phase.Loading && _requested <= _inserted;
+
+    public override void RequestShell(bool held = false)
     {
-        if (!_close && _requested < Count)
+        if (!_close && _requested < Count && !(held && _requested > _inserted))
         {
             _requested++;
         }
     }
 
-    public override void RequestStop()
+    public override void CancelNext()
+    {
+        if (_phase == Phase.Ready)
+        {
+            _requested = _inserted;
+        }
+    }
+
+    public override void RequestStop(bool letGo = false)
     {
         if (!_close)
         {
+            if (letGo)
+            {
+                CancelNext();
+            }
+
             _close = true;
             GiveBackFrom(Math.Min(_requested, _inserted + 1));
         }
@@ -348,19 +369,29 @@ internal sealed class BarrelSession : LoadSession
             var spent = chamber.OldAmmoResult;
             try
             {
+#if SPT5
                 chamber.OldAmmoResult = null;
                 chamber.RollBack();
+#else
+                chamber.InsertResult.RollBack();
+#endif
             }
             catch (Exception ex)
             {
                 // No room for it any more, for example. Then it counts as loaded, like in the normal game.
+#if SPT5
                 chamber.OldAmmoResult = spent;
+#endif
                 Plugin.LogSource.LogWarning($"Could not give back a shell, it stays in the barrel: {ex}");
                 break;
             }
 
             _chambers.RemoveAt(i);
+#if SPT5
             chamber.RaiseEvents(owner, CommandStatus.Failed);
+#else
+            chamber.InsertResult.RaiseEvents(owner, CommandStatus.Failed);
+#endif
             spent?.Cast<IOperationResult>().RaiseEvents(owner.Cast<IItemOwner>(), CommandStatus.Succeed);
         }
 

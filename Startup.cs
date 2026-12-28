@@ -1,6 +1,5 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using SPTushonka.Reflection.Patching;
 
 namespace ManualShotgun;
 
@@ -23,7 +22,7 @@ internal static class Startup
                 continue;
             }
 
-            foreach (var method in type.GetMethods(Declared).Cast<MethodBase>().Concat(type.GetConstructors(Declared)))
+            foreach (var method in Enumerable.Concat<MethodBase>(type.GetMethods(Declared), type.GetConstructors(Declared)))
             {
                 if (method.IsAbstract || method.ContainsGenericParameters || method.GetMethodBody() == null)
                 {

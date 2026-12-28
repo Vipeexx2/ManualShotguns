@@ -5,8 +5,6 @@ using EFT.InputSystem;
 using EFT.InventoryLogic;
 using EFT.InventoryLogic.Operations;
 using HarmonyLib;
-using Il2CppInterop.Runtime.InteropTypes;
-using SPTushonka.Reflection.Patching;
 using FireOp = EFT.Player.FirearmController.FireOperation;
 using FireOpBase = EFT.Player.FirearmController.FireOperationBase;
 using LoadOp = EFT.Player.FirearmController.ReloadInternalMagOperation;
@@ -177,7 +175,7 @@ public sealed class ShotHidePatch : ModulePatch
 public sealed class DrawPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod() =>
-        AccessTools.Method(typeof(Spawn), nameof(Spawn.Start), new[] { typeof(Il2CppSystem.Action) });
+        AccessTools.Method(typeof(Spawn), nameof(Spawn.Start), new[] { typeof(GameAction) });
 
     [PatchPostfix]
     private static void Postfix(Spawn __instance)
@@ -244,6 +242,7 @@ public sealed class WeaponPartsLockPatch : ModulePatch
     }
 }
 
+#if SPT5 // SPT 4.1.7 has no such limit
 /// <summary>The pump or the next shell may wait for as long as the player likes.</summary>
 public sealed class OperationDurationPatch : ModulePatch
 {
@@ -259,6 +258,7 @@ public sealed class OperationDurationPatch : ModulePatch
         }
     }
 }
+#endif
 
 /// <summary>Reload pumps after a shot. While loading, fire inserts a shell and reload stops. Follows the key binds.</summary>
 public sealed class InputPatch : ModulePatch
@@ -280,13 +280,18 @@ public sealed class InputPatch : ModulePatch
 
     private static bool Handle(FirearmHandsInputTranslator translator, ECommand command)
     {
+        if (ReloadHold.Swallows(command))
+        {
+            return true;
+        }
+
         var session = LoadSession.Current;
         if (session != null)
         {
             switch (command)
             {
                 case ECommand.ToggleShooting:
-                    session.RequestShell();
+                    session.Click();
                     return true;
                 case ECommand.ReloadWeapon:
                     session.RequestStop();
@@ -295,9 +300,11 @@ public sealed class InputPatch : ModulePatch
                     return session.ClickAim();
 
                 // The game keeps aiming for as long as it thinks the button is held, so it must see both of these.
+#if SPT5
                 case ECommand.PressAlternativeShooting:
                     session.HoldAim(true);
                     return false;
+#endif
                 case ECommand.EndAlternativeShooting:
                     session.HoldAim(false);
                     return false;

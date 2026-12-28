@@ -21,6 +21,8 @@ internal sealed class PumpShot
     /// <summary>The player is putting the weapon away.</summary>
     public bool Hiding { get; set; }
 
+    public bool Fired => _op._isShotFired;
+
     private PumpShot(FireOp op, PumpProfile profile)
     {
         _op = op;
@@ -130,7 +132,20 @@ internal sealed class PumpShot
             return;
         }
 
-        var state = _op.FirearmsAnimator.Animator.GetCurrentAnimatorStateInfo(FirearmsAnimator.HANDS_LAYER_INDEX);
+        var layer = FirearmsAnimator.HANDS_LAYER_INDEX;
+        var animator = _op.FirearmsAnimator.Animator;
+        if (_profile.AtOnce)
+        {
+            if (animator.GetCurrentAnimatorStateInfo(layer).fullPathHash == PumpProfile.FireState
+                || (animator.IsInTransition(layer) && animator.GetNextAnimatorStateInfo(layer).fullPathHash == PumpProfile.FireState))
+            {
+                _hold.Hold();
+            }
+
+            return;
+        }
+
+        var state = animator.GetCurrentAnimatorStateInfo(layer);
         if (state.fullPathHash == PumpProfile.FireState)
         {
             _hold.HoldIn(AnimatorHold.Until(_profile.Hold, state.normalizedTime, state.length));

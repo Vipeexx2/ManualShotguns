@@ -3,7 +3,6 @@ using Comfort.Common;
 using EFT;
 using EFT.InventoryLogic;
 using HarmonyLib;
-using SPTushonka.Reflection.Patching;
 using BarrelOp = EFT.Player.FirearmController.ReloadMultiBarrelOperation;
 using CylinderOp = EFT.Player.FirearmController.ReloadCylinderMagOperation;
 

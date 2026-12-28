@@ -34,6 +34,8 @@ internal static class UnpumpedWeapons
         Plugin.LogSource.LogInfo($"Shotgun {key} left unpumped.");
     }
 
+    public static bool Any => Spent.Count > 0;
+
     public static void Remove(string key) => Spent.Remove(key);
 
     public static bool Contains(Controller controller) => Spent.Count > 0

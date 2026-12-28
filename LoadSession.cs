@@ -79,11 +79,38 @@ internal abstract class LoadSession
         }
     }
 
-    /// <summary>Fire button: one more shell.</summary>
-    public abstract void RequestShell();
+    /// <summary>Fire button. A click while the previous shell still goes in is not meant for the next one.</summary>
+    public void Click()
+    {
+        if (!ReadyForClick && Plugin.ClickToStop.Value)
+        {
+            if (!FireHold.DecidesLater())
+            {
+                RequestStop();
+            }
+        }
+        else if (!Plugin.IgnoreExtraClicks.Value || ReadyForClick)
+        {
+            RequestShell();
+        }
+    }
 
-    /// <summary>Reload button: finish, after the shell currently being pushed in.</summary>
-    public abstract void RequestStop();
+    /// <summary>It is about to end.</summary>
+    public abstract bool Stopping { get; }
+
+    /// <summary>Every shell asked for so far is in.</summary>
+    protected abstract bool ReadyForClick { get; }
+
+    /// <summary>One more shell. While a key is held this is called every frame.</summary>
+    public abstract void RequestShell(bool held = false);
+
+    /// <summary>Takes back the next shell if the hand did not start on it yet.</summary>
+    public abstract void CancelNext();
+
+    /// <summary>
+    /// Finish, after the shell currently being pushed in. If a held key was let go, not with one the hand did not start on.
+    /// </summary>
+    public abstract void RequestStop(bool letGo = false);
 
     /// <summary>
     /// The game ignores the aim key while a double-barrel is reloaded, which here can take as long as the player likes.
@@ -100,7 +127,9 @@ internal abstract class LoadSession
         }
 
         Aim(!Controller.IsAiming);
+#if SPT5
         Controller._isClickedAim = Controller.IsAiming;
+#endif
         return true;
     }
 

@@ -18,11 +18,15 @@ internal sealed class CylinderSession : LoadSession
     // The shell counts at 0.23 of the loop.
     private const float LatestHoldTime = 0.18f;
 
+    // With all shells in one animation, a click counts this long before the next one goes in.
+    private const float EarlySeconds = 0.25f;
+
     private readonly LoadOp _op;
     private int _requested;
     private int _seenLoaded;
     private bool _stop;
     private bool _finishingLoop;
+    private bool _ready = true;
     private float _lastTime;
 
     public CylinderSession(LoadOp op) : base(op)
@@ -34,16 +38,36 @@ internal sealed class CylinderSession : LoadSession
         }
     }
 
-    public override void RequestShell()
+    public override bool Stopping => _stop;
+
+    protected override bool ReadyForClick => _ready && _requested <= _op.AmmoToLoadIntoMag;
+
+    public override void RequestShell(bool held = false)
     {
         var capacity = Math.Min(_op._ammoPack.AmmoCount, _op._freeCamorasIndexes.Count);
-        if (!_stop && _requested < capacity && _requested - _op.AmmoToLoadIntoMag <= 1)
+        if (!_stop && _requested < capacity && _requested - _op.AmmoToLoadIntoMag <= (held ? 0 : 1))
         {
             _requested++;
         }
     }
 
-    public override void RequestStop() => _stop = true;
+    public override void CancelNext()
+    {
+        if (!_ready)
+        {
+            _requested = _op.AmmoToLoadIntoMag;
+        }
+    }
+
+    public override void RequestStop(bool letGo = false)
+    {
+        if (letGo)
+        {
+            CancelNext();
+        }
+
+        _stop = true;
+    }
 
     /// <summary>The game ends the reload by itself after this shell if it is marked as aborted.</summary>
     public void BeforeShellFinished()
@@ -82,6 +106,7 @@ internal sealed class CylinderSession : LoadSession
         if (all)
         {
             wait = Until(AllHoldTimes[Math.Min(loaded, AllHoldTimes.Length - 1)], time);
+            _ready = wait <= EarlySeconds;
         }
         else
         {
@@ -96,6 +121,7 @@ internal sealed class CylinderSession : LoadSession
             }
 
             wait = _finishingLoop ? float.MaxValue : Until(blending ? LatestHoldTime : HoldTime, time);
+            _ready = !_finishingLoop;
         }
 
         _seenLoaded = loaded;

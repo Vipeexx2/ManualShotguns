@@ -1,6 +1,11 @@
 <Project>
   <PropertyGroup>
+    <!-- 5 for SPT 5.0, 4 for SPT 4.1.7 -->
+    <Spt Condition="'$(Spt)' == ''">5</Spt>
     <!-- Your SPT folder. Override with: dotnet build -c Release -p:SptDir="D:\Games\SPT" -->
-    <SptDir Condition="'$(SptDir)' == ''">C:\SPT</SptDir>
+    <SptDir Condition="'$(SptDir)' == '' and '$(Spt)' == '5'">C:\SPT</SptDir>
+    <SptDir Condition="'$(SptDir)' == '' and '$(Spt)' == '4'">C:\SPT 4.1.7</SptDir>
+    <BaseIntermediateOutputPath>obj\spt$(Spt)\</BaseIntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**;bin\**</DefaultItemExcludes>
   </PropertyGroup>
 </Project>

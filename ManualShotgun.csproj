@@ -1,33 +1,53 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- One source for both games: dotnet build -c Release -p:Spt=5 and dotnet build -c Release -p:Spt=4 -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework Condition="'$(Spt)' == '5'">net10.0</TargetFramework>
+    <TargetFramework Condition="'$(Spt)' == '4'">netstandard2.1</TargetFramework>
+    <DefineConstants Condition="'$(Spt)' == '5'">$(DefineConstants);SPT5</DefineConstants>
+    <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>ManualShotgun</AssemblyName>
     <RootNamespace>ManualShotgun</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <PathMap>$(MSBuildProjectDirectory)=/ManualShotgun</PathMap>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <OutputPath>bin\$(Configuration)-spt$(Spt)\</OutputPath>
+    <Managed Condition="'$(Spt)' == '5'">$(SptDir)\BepInEx\interop</Managed>
+    <Managed Condition="'$(Spt)' == '4'">$(SptDir)\EscapeFromTarkov_Data\Managed</Managed>
   </PropertyGroup>
+  <ItemGroup Condition="'$(Spt)' == '5'">
+    <Using Include="SPTushonka.Reflection.Patching" />
+    <Using Include="Il2CppInterop.Runtime.InteropTypes" />
+    <Using Include="Il2CppSystem.Action" Alias="GameAction" />
+    <Reference Include="BepInEx.Core" HintPath="$(SptDir)\BepInEx\core\BepInEx.Core.dll" Private="false" />
+    <Reference Include="BepInEx.Unity.IL2CPP" HintPath="$(SptDir)\BepInEx\core\BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="Il2CppInterop.Runtime" HintPath="$(SptDir)\BepInEx\core\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="SPTushonka.Reflection" HintPath="$(SptDir)\BepInEx\plugins\sptushonka\SPTushonka.Reflection.dll" Private="false" />
+    <Reference Include="Il2Cppmscorlib" HintPath="$(Managed)\Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="Il2CppSystem" HintPath="$(Managed)\Il2CppSystem.dll" Private="false" />
+    <Reference Include="Diz.Binding" HintPath="$(Managed)\Diz.Binding.dll" Private="false" />
+    <Reference Include="BSG.GameSettings" HintPath="$(Managed)\BSG.GameSettings.dll" Private="false" />
+    <Reference Include="Il2CppSystem.Core" HintPath="$(Managed)\Il2CppSystem.Core.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Spt)' == '4'">
+    <Using Include="SPT.Reflection.Patching" />
+    <Using Include="System.Object" Alias="Il2CppObjectBase" />
+    <Using Include="System.Action" Alias="GameAction" />
+    <Reference Include="BepInEx" HintPath="$(SptDir)\BepInEx\core\BepInEx.dll" Private="false" />
+    <Reference Include="spt-reflection" HintPath="$(SptDir)\BepInEx\plugins\spt\spt-reflection.dll" Private="false" />
+  </ItemGroup>
   <ItemGroup>
-    <Reference Include="BepInEx.Core"><HintPath>$(SptDir)\BepInEx\core\BepInEx.Core.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="BepInEx.Unity.IL2CPP"><HintPath>$(SptDir)\BepInEx\core\BepInEx.Unity.IL2CPP.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="0Harmony"><HintPath>$(SptDir)\BepInEx\core\0Harmony.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Il2CppInterop.Runtime"><HintPath>$(SptDir)\BepInEx\core\Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="SPTushonka.Reflection"><HintPath>$(SptDir)\BepInEx\plugins\sptushonka\SPTushonka.Reflection.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Assembly-CSharp"><HintPath>$(SptDir)\BepInEx\interop\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="AnimationSystem.Types"><HintPath>$(SptDir)\BepInEx\interop\AnimationSystem.Types.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="ItemComponent.Types"><HintPath>$(SptDir)\BepInEx\interop\ItemComponent.Types.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Comfort"><HintPath>$(SptDir)\BepInEx\interop\Comfort.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Comfort.Unity"><HintPath>$(SptDir)\BepInEx\interop\Comfort.Unity.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Diz.Binding"><HintPath>$(SptDir)\BepInEx\interop\Diz.Binding.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Sirenix.Serialization"><HintPath>$(SptDir)\BepInEx\interop\Sirenix.Serialization.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Il2Cppmscorlib"><HintPath>$(SptDir)\BepInEx\interop\Il2Cppmscorlib.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Il2CppSystem"><HintPath>$(SptDir)\BepInEx\interop\Il2CppSystem.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Il2CppSystem.Core"><HintPath>$(SptDir)\BepInEx\interop\Il2CppSystem.Core.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="UnityEngine"><HintPath>$(SptDir)\BepInEx\interop\UnityEngine.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="UnityEngine.CoreModule"><HintPath>$(SptDir)\BepInEx\interop\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="UnityEngine.AnimationModule"><HintPath>$(SptDir)\BepInEx\interop\UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony" HintPath="$(SptDir)\BepInEx\core\0Harmony.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(Managed)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="AnimationSystem.Types" HintPath="$(Managed)\AnimationSystem.Types.dll" Private="false" />
+    <Reference Include="ItemComponent.Types" HintPath="$(Managed)\ItemComponent.Types.dll" Private="false" />
+    <Reference Include="Comfort" HintPath="$(Managed)\Comfort.dll" Private="false" />
+    <Reference Include="Comfort.Unity" HintPath="$(Managed)\Comfort.Unity.dll" Private="false" />
+    <Reference Include="Sirenix.Serialization" HintPath="$(Managed)\Sirenix.Serialization.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(Managed)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(Managed)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.AnimationModule" HintPath="$(Managed)\UnityEngine.AnimationModule.dll" Private="false" />
+    <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(Managed)\UnityEngine.InputLegacyModule.dll" Private="false" />
   </ItemGroup>
 </Project>

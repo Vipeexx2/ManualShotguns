@@ -1,6 +1,5 @@
 using AnimationSystem;
 using EFT.InventoryLogic;
-using Il2CppInterop.Runtime.InteropTypes;
 using UnityEngine;
 using Controller = EFT.Player.FirearmController;
 
@@ -28,6 +27,7 @@ internal sealed record PumpProfile(float Hold, float Eject, float Feed)
     /// <summary>By weapon template id. Null: not a pump-action.</summary>
     private static readonly Dictionary<string, PumpProfile?> Profiles = new();
 
+    private const float LatestEarlySound = 0.05f;
     private const int MostTries = 5;
     private static readonly Dictionary<string, int> Tries = new();
 
@@ -71,19 +71,36 @@ internal sealed record PumpProfile(float Hold, float Eject, float Feed)
             return null;
         }
 
-        var back = events.FirstSound("PumpBack");
-        if (!controller.Item.BoltAction && back is > 0.05f)
-        {
-            // The same proportions as the known guns. Some feed the chamber at the shot already, unseen.
-            var eject = events.First("ShellEject", back.Value) ?? back.Value + 0.12f;
-            profile = new PumpProfile(back.Value * 0.59f, eject, events.First("AddAmmoInChamber", eject) ?? eject + 0.06f);
-        }
-
-        Profiles[id] = profile;
+        Profiles[id] = profile = controller.Item.BoltAction ? null : FromEvents(events);
         Plugin.LogSource.LogInfo($"{id} read from its animations: {profile?.ToString() ?? "not a pump-action"}");
         return profile;
     }
 
+    /// <summary>
+    /// Null if there is no pump in the shot. Some guns from mods, like the Super Shorty of WTT Armory, start the sound of
+    /// the pump right at the shot, long before the pump moves. They are paused before that sound, so it waits as well.
+    /// </summary>
+    private static PumpProfile? FromEvents(List<(string Name, string Sound, float Time)> events)
+    {
+        if (events.FirstSound("PumpBack") is not { } back)
+        {
+            return null;
+        }
+
+        var eject = events.First("ShellEject", back);
+        if (back <= LatestEarlySound && !(eject > 0.15f && events.FirstSound("PumpForward") > 0.15f))
+        {
+            return null; // ejects at the shot, so it loads itself
+        }
+
+        // The same proportions as the known guns. Some feed the chamber at the shot already, unseen.
+        var hold = back * (back <= LatestEarlySound ? 0.8f : 0.59f);
+        var ejects = eject ?? back + 0.12f;
+        return new PumpProfile(hold, ejects, events.First("AddAmmoInChamber", ejects) ?? ejects + 0.06f);
+    }
+
+    /// <summary>There is too little time to stop at the right point, so stop as soon as the shot is fired.</summary>
+    public bool AtOnce => Hold <= LatestEarlySound;
     public static Animator? UnityAnimator(Controller controller) =>
         (controller.FirearmsAnimator?.Animator as Il2CppObjectBase)?.TryCast<UnityAnimatorWrapper>()?.Animator;
 }

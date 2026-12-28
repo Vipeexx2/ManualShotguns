@@ -24,6 +24,7 @@ internal sealed class TubeSession : LoadSession
     private readonly bool _fromEmpty;
     private bool _awaitingFirst;
     private bool _firstWanted;
+    private bool _insertingFirst;
 
     private const float SoftStopSeconds = 0.32f;
     private const float CloseSeconds = 0.3f;
@@ -55,8 +56,13 @@ internal sealed class TubeSession : LoadSession
         Freeze.SlowSeconds = _ks23 ? 0.08f : 0f;
     }
 
+    public override bool Stopping => _stop;
+
+    protected override bool ReadyForClick => _awaitingFirst
+        || (!_finishingLoop && !_insertingFirst && _requested <= _op.AmmoToLoadIntoMag);
+
     /// <summary>At most one shell is queued behind the one being inserted.</summary>
-    public override void RequestShell()
+    public override void RequestShell(bool held = false)
     {
         if (_awaitingFirst)
         {
@@ -65,7 +71,7 @@ internal sealed class TubeSession : LoadSession
         }
 
         var pending = _requested - _op.AmmoToLoadIntoMag;
-        if (_stop || pending > 1)
+        if (_stop || pending > (held ? 0 : 1))
         {
             return;
         }
@@ -77,7 +83,23 @@ internal sealed class TubeSession : LoadSession
         }
     }
 
-    public override void RequestStop() => _stop = true;
+    public override void CancelNext()
+    {
+        if (_finishingLoop || _insertingFirst)
+        {
+            _requested = _op.AmmoToLoadIntoMag;
+        }
+    }
+
+    public override void RequestStop(bool letGo = false)
+    {
+        if (letGo)
+        {
+            CancelNext();
+        }
+
+        _stop = true;
+    }
 
     /// <summary>Returns true if the shell must not go into the chamber yet, because nobody asked for it.</summary>
     public bool DeferFirstShell()
@@ -162,6 +184,7 @@ internal sealed class TubeSession : LoadSession
             if (_firstWanted)
             {
                 _awaitingFirst = false;
+                _insertingFirst = true;
                 Freeze.SlowSeconds = _m3 && state == M3State ? 0.12f : _ks23 ? 0.08f : 0f;
                 FirstShellTakenPatch.Take(_op);
                 if (_op._ammoToChamber == null)
@@ -192,6 +215,7 @@ internal sealed class TubeSession : LoadSession
             return;
         }
 
+        _insertingFirst = false;
         Freeze.SlowSeconds = _ks23 ? 0.08f : 0f;
         if (time < _lastTime)
         {

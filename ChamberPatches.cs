@@ -1,6 +1,5 @@
 using System.Reflection;
 using HarmonyLib;
-using SPTushonka.Reflection.Patching;
 using CylinderOp = EFT.Player.FirearmController.ReloadCylinderMagOperation;
 using LoadOp = EFT.Player.FirearmController.ReloadInternalMagOperation;
 

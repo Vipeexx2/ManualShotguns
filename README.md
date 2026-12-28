@@ -1,6 +1,6 @@
 # ManualShotguns
 
-A client mod for **SPT 5.0.1** that puts you in charge of pump-action, tube-fed and break-action shotguns, inspired by the gun handling in *Road to Vostok*.
+A client mod for **SPT 5.0.1** and **SPT 4.1.7** that puts you in charge of pump-action, tube-fed and break-action shotguns, inspired by the gun handling in *Road to Vostok*.
 
 ![Loading a double-barrel and a pump shotgun by hand](media/showcase.gif)
 
@@ -19,12 +19,13 @@ Shotguns with detachable magazines still reload normally.
 |---|---|
 | Reload | After a shot: work the pump. Otherwise: start or stop loading |
 | Fire | While loading: put in one shell |
+| Pump Key (optional, set it in F12) | After a shot: work the pump. Can also be held to load |
 
 It uses your own key binds.
 
 ## Install
 
-1. Download the zip from [Releases](https://github.com/Vipeexx2/ManualShotguns/releases/latest).
+1. Download the zip for your SPT version from [Releases](https://github.com/Vipeexx2/ManualShotguns/releases/latest). The two are not interchangeable.
 2. Close the game and the server, then extract the zip into your SPT folder, the one with `EscapeFromTarkov.exe` in it. You should end up with `BepInEx/plugins/ManualShotgun/ManualShotgun.dll`.
 
 ## Settings (F12)
@@ -33,21 +34,27 @@ It uses your own key binds.
 
 | Setting | Default |
 |---|---|
-| Manual Shell Loading | On |
-| Manual Pump After Shot | On |
+| Reload Overhaul (off: only work the pump by hand) | On |
 | First Shell Needs Click | On |
 | Close Double-Barrel When Full | Off |
+| Manual Pump After Shot | On |
+| Pump Key | Not set |
+| Hold Reload Key To Load | Off |
+| Hold Left Click To Load | Off |
+| Ignore Extra Clicks | On |
+| Click Again To Stop | Off |
 | Smooth Double-Barrel | On |
-| Better M3 First Shell In Pump Mode | On |
 | Smooth KS-23 | On |
+| Better M3 First Shell In Pump Mode | On |
 | Better M870 Stop When Empty | On |
 
 ## Build
 
-Needs the .NET 10 SDK and an SPT install that has been started at least once.
+Needs the .NET 10 SDK and an SPT install that has been started at least once. `Spt` is 5 for SPT 5.0 and 4 for SPT 4.1.7.
 
 ```
-dotnet build -c Release -p:SptDir="C:\SPT"
+dotnet build -c Release -p:Spt=5 -p:SptDir="C:\SPT"
+dotnet build -c Release -p:Spt=4 -p:SptDir="C:\SPT 4.1.7"
 ```
 
 See also: [ManualBolties](https://github.com/Vipeexx2/ManualBolties)

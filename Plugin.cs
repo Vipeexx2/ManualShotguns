@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace ManualShotgun;
 
-[BepInPlugin("com.vipeexx2.manualshotgun", "ManualShotguns", "1.7.4")]
+[BepInPlugin("com.vipeexx2.manualshotgun", "ManualShotguns", "1.0.0")]
 [BepInDependency("com.sptushonka.core", ">=5.0.1")]
 public sealed class Plugin : BasePlugin
 {

@@ -51,3 +51,7 @@ dotnet build -c Release -p:SptDir="C:\SPT"
 ```
 
 See also: [ManualBolties](https://github.com/Vipeexx2/ManualBolties)
+
+## License
+
+[MIT](LICENSE)

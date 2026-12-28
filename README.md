@@ -24,8 +24,8 @@ It uses your own key binds.
 
 ## Install
 
-1. Download [ManualShotguns-1.7.4.zip](download/ManualShotguns-1.7.4.zip).
-2. Extract it into your SPT folder. You should end up with `BepInEx/plugins/ManualShotgun/ManualShotgun.dll`.
+1. Download the zip from [Releases](https://github.com/Vipeexx2/ManualShotguns/releases/latest).
+2. Close the game and the server, then extract the zip into your SPT folder, the one with `EscapeFromTarkov.exe` in it. You should end up with `BepInEx/plugins/ManualShotgun/ManualShotgun.dll`.
 
 ## Settings (F12)
 

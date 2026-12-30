@@ -95,6 +95,15 @@ internal abstract class LoadSession
         }
     }
 
+    /// <summary>The key that only inserts. A press while the previous shell still goes in never ends the reload.</summary>
+    public void InsertShell()
+    {
+        if (!Plugin.IgnoreExtraClicks.Value || ReadyForClick)
+        {
+            RequestShell();
+        }
+    }
+
     /// <summary>It is about to end.</summary>
     public abstract bool Stopping { get; }
 

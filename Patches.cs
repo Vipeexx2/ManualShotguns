@@ -267,9 +267,11 @@ public sealed class InputPatch : ModulePatch
         AccessTools.Method(typeof(FirearmHandsInputTranslator), nameof(FirearmHandsInputTranslator.TranslateCommand));
 
     [PatchPrefix]
-    private static bool Prefix(FirearmHandsInputTranslator __instance, ECommand command, ref InputNode.ETranslateResult __result)
+    private static bool Prefix(FirearmHandsInputTranslator __instance, ECommand command, ref InputNode.ETranslateResult __result,
+        bool __runOriginal)
     {
-        if (!Handle(__instance, command))
+        // ManualReloading or ManualBolties may already have used the key.
+        if (!__runOriginal || !Handle(__instance, command))
         {
             return true;
         }
@@ -280,7 +282,7 @@ public sealed class InputPatch : ModulePatch
 
     private static bool Handle(FirearmHandsInputTranslator translator, ECommand command)
     {
-        if (ReloadHold.Swallows(command))
+        if (DetachKey.Swallows(command) || ReloadHold.Swallows(command))
         {
             return true;
         }
@@ -294,6 +296,10 @@ public sealed class InputPatch : ModulePatch
                     session.Click();
                     return true;
                 case ECommand.ReloadWeapon:
+                    session.RequestStop();
+                    return true;
+                case ECommand.UnloadMagazine:
+                    DetachKey.Used();
                     session.RequestStop();
                     return true;
                 case ECommand.ToggleAlternativeShooting:
@@ -328,7 +334,8 @@ public sealed class InputPatch : ModulePatch
         var shot = PumpShot.Current;
         if (shot == null)
         {
-            return UnpumpedWeapons.Intercept(translator._player, command);
+            return UnpumpedWeapons.Intercept(translator._player, command)
+                || (command == ECommand.UnloadMagazine && DetachKey.Start(translator));
         }
 
         switch (command)

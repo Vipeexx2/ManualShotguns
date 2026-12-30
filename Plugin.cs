@@ -9,7 +9,7 @@ using BepInEx.Unity.IL2CPP.Configuration;
 
 namespace ManualShotgun;
 
-[BepInPlugin("com.vipeexx2.manualshotgun", "ManualShotguns", "1.1.0")]
+[BepInPlugin("com.vipeexx2.manualshotgun", "ManualShotguns", "2.0.0")]
 #if SPT5
 [BepInDependency("com.sptushonka.core", ">=5.0.1")]
 public sealed class Plugin : BasePlugin
@@ -57,7 +57,7 @@ public sealed class Plugin : BaseUnityPlugin
 
         var menu = new SettingsMenu(Config);
         ManualLoading = menu.Add("Reloading", "General", "Reload Overhaul", true,
-            "Turns the reloading part of the mod on or off. On: reload key starts loading, fire inserts one shell, reload key stops. Applies to tube-fed shotguns, double-barrels and the MTs-255. Off: shotguns reload normally and you only work the pump by hand.");
+            "Turns the reloading part of the mod on or off. On: the reload key or Tarkov's Detach magazine key starts loading, fire inserts one shell, either key stops. Applies to tube-fed shotguns, double-barrels and the MTs-255. Off: shotguns reload normally and you only work the pump by hand.");
         if (wasOff)
         {
             ManualLoading.Value = false;
@@ -136,6 +136,7 @@ public sealed class ShotgunRunner : MonoBehaviour
     private void Update()
     {
         ManualShotgun.PumpKey.Tick();
+        DetachKey.Tick();
         ReloadHold.Tick();
         FireHold.Tick();
         LoadSession.TickCurrent();

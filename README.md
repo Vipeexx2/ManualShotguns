@@ -7,21 +7,22 @@ A client mod for **SPT 5.0.1** and **SPT 4.1.7** that puts you in charge of pump
 ## What it does
 
 - **Work the pump yourself.** After a shot the pump stays as it is until you press the reload key.
-- **Load one shell per click.** Reload starts, each click puts in one shell, and reload stops.
+- **Load one shell per click.** Reload or *Detach magazine* starts, each click puts in one shell, and the same keys stop.
 - **Double-barrels and the MTs-255.** Reload opens the gun, click loads each shell, and reload closes it. You can close it with only one shell in.
 - **Modded shotguns.** Guns are recognised by their animations, so most shotguns added by other mods should work. Fully custom animations may not.
 
-Shotguns with detachable magazines still reload normally.
+Shotguns with detachable magazines still reload normally. For those, get [ManualReloading](https://github.com/Vipeexx2/ManualReloading).
 
 ## Controls
 
 | Key | Action |
 |---|---|
 | Reload | After a shot: work the pump. Otherwise: start or stop loading |
+| Detach magazine | The same as reload |
 | Fire | While loading: put in one shell |
 | Pump Key (optional, set it in F12) | After a shot: work the pump. Can also be held to load |
 
-It uses your own key binds.
+It uses your own key binds. With [ManualReloading](https://github.com/Vipeexx2/ManualReloading) installed, its Unload, Insert and Rack keys work here too.
 
 ## Install
 
@@ -57,7 +58,7 @@ dotnet build -c Release -p:Spt=5 -p:SptDir="C:\SPT"
 dotnet build -c Release -p:Spt=4 -p:SptDir="C:\SPT 4.1.7"
 ```
 
-See also: [ManualBolties](https://github.com/Vipeexx2/ManualBolties)
+See also: [ManualBolties](https://github.com/Vipeexx2/ManualBolties) and [ManualReloading](https://github.com/Vipeexx2/ManualReloading)
 
 ## License
 
